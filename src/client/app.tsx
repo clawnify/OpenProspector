@@ -380,7 +380,7 @@ export function App() {
           onClick={() => setNavCollapsed((v) => !v)}
           aria-label={navCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={navCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="absolute right-2 top-3.5 z-10 hidden size-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-black/[0.04] hover:text-foreground md:inline-flex"
+          className="absolute right-2 top-1.5 z-10 hidden size-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-black/[0.04] hover:text-foreground md:inline-flex"
         >
           <PanelLeft size={16} />
         </button>
@@ -402,8 +402,8 @@ export function App() {
             path="/review"
             element={
               <div className="flex min-h-full flex-col">
-                <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-6">
-                  <h1 className="text-[1.375rem] font-semibold tracking-[-0.01em]">To review</h1>
+                <header className="flex h-10 shrink-0 items-center justify-between border-b border-border px-4">
+                  <h1 className="text-sm font-semibold">To review</h1>
                 </header>
                 <ReviewRoute />
               </div>
@@ -426,8 +426,8 @@ export function App() {
             path="/leads"
             element={
               <div className="flex min-h-full flex-col">
-                <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-6">
-                  <h1 className="text-[1.375rem] font-semibold tracking-[-0.01em]">Leads</h1>
+                <header className="flex h-10 shrink-0 items-center justify-between border-b border-border px-4">
+                  <h1 className="text-sm font-semibold">Leads</h1>
                   {/* Only surfaced when something needs attention — a fully
                       configured setup shouldn't nag on every page load. */}
                   {unconfigured > 0 ? (
