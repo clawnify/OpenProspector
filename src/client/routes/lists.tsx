@@ -36,8 +36,8 @@ type Notice = { tone: "success" | "danger"; text: string } | null;
 
 function PageHeader({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-6">
-      <h1 className="min-w-0 truncate text-[1.375rem] font-semibold tracking-[-0.01em]">{title}</h1>
+    <header className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
+      <h1 className="min-w-0 truncate text-sm font-semibold">{title}</h1>
       {children ? <div className="flex shrink-0 items-center gap-2">{children}</div> : null}
     </header>
   );

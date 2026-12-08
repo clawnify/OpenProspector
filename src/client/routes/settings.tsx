@@ -129,8 +129,8 @@ export function Settings({
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="flex h-14 shrink-0 items-center border-b border-border px-6">
-        <h1 className="text-[1.375rem] font-semibold tracking-[-0.01em]">Settings</h1>
+      <header className="flex h-10 shrink-0 items-center border-b border-border px-4">
+        <h1 className="text-sm font-semibold">Settings</h1>
       </header>
 
       <div className="px-6 py-6">
