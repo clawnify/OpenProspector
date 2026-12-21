@@ -450,6 +450,19 @@ All list endpoints are paginated (`?page=`, `?limit=`, max 100) and searchable �
 
 **Push safety.** The destination is caller-supplied, so it is validated before anything is sent: **https only**, public hosts only (loopback, private ranges, carrier-grade NAT, IPv6 unique/link-local, `.local`/`.internal`, and cloud metadata addresses are all refused), hop-by-hop and `Host` headers stripped, header-injection attempts dropped, and **redirects refused rather than followed** — a permitted host must not be able to bounce your contact data onward.
 
+<!-- clawnify:access:start -->
+## Sign-in and access
+
+On [Clawnify](https://clawnify.com), sign-in, access and roles are run by the platform, not written into this app: they are the code where one mistake exposes your data.
+
+- **One sign-in for every app.** Your team signs in to Clawnify once. This app has no login page, password reset or user table of its own.
+- **Private by default.** Only your workspace's members and agents can open it. Every other request is refused before it reaches the app's code. Owners can require two-factor sign-in.
+- **People and roles.** Each request carries the verified person (`user(c)` from `@clawnify/app`), and `members(env)` (0.4.20 and later) lists the workspace with names, photos and roles. `hasRole(c, "admin")` keeps an action to admins on Team plans and above.
+- **Public only where declared.** As shipped, `clawnify.json` opens these paths to anyone under `api.public_routes`: `/api/jobs/enrich` (POST), `/api/jobs/enrich-lead` (POST), `/api/jobs/sweep-pending` (POST), `/api/jobs/list-tick` (POST) and 1 more. Everything else stays private.
+
+Running this app outside Clawnify? There is no sign-in in the code, so put your own in front of it. [How access works](https://docs.clawnify.com/concepts/apps/#who-can-open-your-app)
+<!-- clawnify:access:end -->
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
