@@ -6,7 +6,7 @@
 # these vendors also resolve the COMPANY behind a lead (industry, HQ, LinkedIn
 # page, ticker) from the same key — see "Company waterfall" in the README.
 # Five have no company API at all: Skrapp, Anymail Finder, Zeliq, Dropcontact
-# and Kaspr.
+# and Kaspr. PeopleSearch.im is wired for email only.
 
 FINDYMAIL_API_KEY=
 LEADMAGIC_API_KEY=
@@ -22,6 +22,7 @@ DATAGMA_API_KEY=
 SURFE_API_KEY=
 ROCKETREACH_API_KEY=
 KASPR_API_KEY=
+PEOPLESEARCH_API_KEY=
 DROPCONTACT_API_KEY=
 ZELIQ_API_KEY=
 
