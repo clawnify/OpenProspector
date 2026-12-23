@@ -23,6 +23,7 @@ import { HunterProvider } from "./hunter";
 import { KasprProvider } from "./kaspr";
 import { LeadMagicProvider } from "./leadmagic";
 import { PeopleDataLabsProvider } from "./peopledatalabs";
+import { PeopleSearchProvider } from "./peoplesearch";
 import { ProspeoProvider } from "./prospeo";
 import { RocketReachProvider } from "./rocketreach";
 import { SkrappProvider } from "./skrapp";
@@ -639,6 +640,7 @@ describe("every adapter", () => {
     TombaProvider,
     SkrappProvider,
     DatagmaProvider,
+    PeopleSearchProvider,
   ];
 
   // Forager (`accountId:key`) and Tomba (`key:secret`) take compound secrets;
@@ -660,6 +662,67 @@ describe("every adapter", () => {
       stub([200, { unexpected: "shape" }]);
       await expect(p.find(p.fields[0], LEAD, keyFor(p)), p.id).resolves.toBeDefined();
     }
+  });
+});
+
+describe("PeopleSearch.im", () => {
+  const FOUND = { ok: true, balance: 41, result: { ok: true, found: true, kind: "record", profile: { email: "ada@acme.com", emailStatus: "found", emailCertainty: "ultra_sure" } } };
+
+  it("looks a person up by name and employer, for two credits", async () => {
+    stub([200, FOUND]);
+    const r = await PeopleSearchProvider.find("email", LEAD, "sk_sift_k");
+    expect(r).toMatchObject({ outcome: "hit", value: "ada@acme.com", verified: true, creditsUsed: 2 });
+    expect(calls[0].url).toBe("https://peoplesearch.im/api/v1/tools");
+    expect(calls[0].headers.Authorization).toBe("Bearer sk_sift_k");
+    expect(calls[0].body).toEqual({ tool: "work-email-finder", input: { firstname: "Ada", lastname: "Lovelace", domainOrCompany: "acme.com" } });
+  });
+
+  it("falls back to the profile URL, for three, when there is no employer to go with the name", async () => {
+    stub([200, FOUND]);
+    const r = await PeopleSearchProvider.find("email", { fullName: "Ada Lovelace", linkedinUrl: "https://www.linkedin.com/in/ada" }, "k");
+    expect(r).toMatchObject({ outcome: "hit", creditsUsed: 3 });
+    expect(calls[0].body).toEqual({ tool: "linkedin-email-finder", input: { url: "https://www.linkedin.com/in/ada" } });
+  });
+
+  it("keeps a merely probable address as a fallback, so the waterfall goes on", async () => {
+    stub([200, { ok: true, result: { found: true, profile: { email: "ada@acme.com", emailCertainty: "probable" } } }]);
+    expect(await PeopleSearchProvider.find("email", LEAD, "k")).toMatchObject({ outcome: "hit", verified: false, creditsUsed: 2 });
+  });
+
+  it("does not take an address the vendor would not call theirs: a free miss that says why", async () => {
+    stub([200, { ok: true, result: { found: false, miss: "unconfirmed", message: "This address isn't confirmed as theirs.", profile: { email: "ada@acme.com", emailStatus: "unconfirmed" } } }]);
+    const r = await PeopleSearchProvider.find("email", LEAD, "k");
+    expect(r).toMatchObject({ outcome: "miss", value: null, creditsUsed: 0 });
+    expect(r.detail).toContain("isn't confirmed");
+  });
+
+  it("treats a lookup that could not finish as an error, never as a miss", async () => {
+    stub([503, { ok: false, error: "tool_unavailable", message: "The lookup is taking longer than usual." }]);
+    const r = await PeopleSearchProvider.find("email", LEAD, "k");
+    expect(r).toMatchObject({ outcome: "error", creditsUsed: 0 });
+    expect(r.detail).toContain("longer than usual");
+  });
+
+  it("reports a spent balance and a rejected key as what they are", async () => {
+    stub([402, { ok: false, error: "insufficient" }]);
+    expect(await PeopleSearchProvider.find("email", LEAD, "k")).toMatchObject({ outcome: "no_credits" });
+    await assertKeyRejectionIsUnconfigured(PeopleSearchProvider);
+  });
+
+  it("does not call for a name with nowhere to look", async () => {
+    stub([200, {}]);
+    expect((await PeopleSearchProvider.find("email", { fullName: "Ada Lovelace" }, "k")).outcome).toBe("ineligible");
+    expect((await PeopleSearchProvider.find("email", { fullName: "Ada", domain: "acme.com" }, "k")).outcome).toBe("ineligible");
+    expect(calls).toHaveLength(0);
+  });
+
+  it("verifies on the verdict, and reads the balance", async () => {
+    stub([200, { ok: true, result: { found: true, verdict: "deliverable" } }]);
+    expect(await PeopleSearchProvider.verify!("ada@acme.com", "k")).toMatchObject({ outcome: "hit", verified: true, creditsUsed: 1 });
+    stub([200, { ok: true, result: { found: false, verdict: "unknown" } }]);
+    expect(await PeopleSearchProvider.verify!("ada@acme.com", "k")).toMatchObject({ outcome: "miss", creditsUsed: 0 });
+    stub([200, { ok: true, balance: 41 }]);
+    expect(await PeopleSearchProvider.credits!("k")).toEqual({ remaining: 41 });
   });
 });
 

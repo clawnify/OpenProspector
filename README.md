@@ -162,15 +162,16 @@ You are not relied on to run that, though. A vendor whose response we can no lon
 | 8 | **Snov.io** | 1 credit, **only when found** | graded (SMTP) | first + last name + domain |
 | 9 | **Surfe** | 1 credit, **only when found** | ✅ | profile URL, or name + domain/company |
 | 10 | **Prospeo** | 1 credit | ✅ | profile URL, email, or name + company |
-| 11 | **Wiza** | ~2 credits | graded | profile URL, email, or name + company |
-| 12 | **RocketReach** | 1 credit, **only when found** | graded (SMTP) | profile URL, email, or name + company |
-| 13 | **Apollo** | 1 credit | graded | profile URL, email, or name + company |
-| 14 | **People Data Labs** | 1 match | ❌ dataset | profile URL, email, or name + company |
-| 15 | **ContactOut** | 2 credits | graded | profile URL, email, or name + company |
-| 16 | **Forager** | 1 credit | graded | profile URL |
-| 17 | **Dropcontact** ⏳ | 1 credit, **only when found** | graded | profile URL, or name + domain/company |
-| 18 | **Kaspr** | 1 credit | ❌ ungraded | profile URL + name |
-| 19 | **Zeliq** ⏳ | as reported per call | graded | profile URL, or name + domain/company |
+| 11 | **PeopleSearch.im** | 2 credits, **only when found** (3 from a profile URL) | graded | profile URL, or name + domain/company |
+| 12 | **Wiza** | ~2 credits | graded | profile URL, email, or name + company |
+| 13 | **RocketReach** | 1 credit, **only when found** | graded (SMTP) | profile URL, email, or name + company |
+| 14 | **Apollo** | 1 credit | graded | profile URL, email, or name + company |
+| 15 | **People Data Labs** | 1 match | ❌ dataset | profile URL, email, or name + company |
+| 16 | **ContactOut** | 2 credits | graded | profile URL, email, or name + company |
+| 17 | **Forager** | 1 credit | graded | profile URL |
+| 18 | **Dropcontact** ⏳ | 1 credit, **only when found** | graded | profile URL, or name + domain/company |
+| 19 | **Kaspr** | 1 credit | ❌ ungraded | profile URL + name |
+| 20 | **Zeliq** ⏳ | as reported per call | graded | profile URL, or name + domain/company |
 
 Positions 3–9 are grouped deliberately: **each of those vendors bills only when it actually returns an address**, so an attempt that misses costs nothing. A vendor that is free to try belongs ahead of one that charges whether or not it resolves. Apollo sits behind them because it charges on a match even when the address it returns is a `guessed` one.
 

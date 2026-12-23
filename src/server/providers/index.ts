@@ -32,6 +32,7 @@ import { HunterProvider } from "./hunter";
 import { KasprProvider } from "./kaspr";
 import { LeadMagicProvider } from "./leadmagic";
 import { PeopleDataLabsProvider } from "./peopledatalabs";
+import { PeopleSearchProvider } from "./peoplesearch";
 import { ProspeoProvider } from "./prospeo";
 import { RocketReachProvider } from "./rocketreach";
 import { SkrappProvider } from "./skrapp";
@@ -64,6 +65,7 @@ export const REGISTRY: readonly EnrichProvider[] = [
   SurfeProvider,
   RocketReachProvider,
   KasprProvider,
+  PeopleSearchProvider,
   DropcontactProvider,
   ZeliqProvider,
 ];
@@ -99,6 +101,8 @@ export const DEFAULT_ORDER: Record<EnrichField, readonly string[]> = {
   // grades by SMTP but charges a premium-priced credit, so it trails the
   // one-credit finders. Kaspr and Zeliq close: Kaspr never grades an address
   // and keys on a profile URL alone; Zeliq is callback-only for both fields.
+  // PeopleSearch.im is free to miss as well, but a hit is two credits, so it
+  // follows the finders that charge one.
   email: [
     "findymail",
     "leadmagic",
@@ -110,6 +114,7 @@ export const DEFAULT_ORDER: Record<EnrichField, readonly string[]> = {
     "snov",
     "surfe",
     "prospeo",
+    "peoplesearch",
     "wiza",
     "rocketreach",
     "apollo",
