@@ -3,7 +3,7 @@
 // compact row each (SignalRow), and the ones that feed no list wait on
 // To review with their findings (UnlistedSignals, MonitorFindings).
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Activity, ChevronDown, ChevronRight, Pause, Pencil, Play, Plus, Users } from "lucide-react";
 import { api, type AgentServer } from "../api";
@@ -129,6 +129,33 @@ const FINDS = {
   people: { label: "Which people should it find?", placeholder: "For example: creative directors at Amsterdam agencies who started the job in the last 90 days." },
 } as const;
 type Finds = keyof typeof FINDS;
+
+/**
+ * Prompts to start from: signals at long-established, owner-run companies,
+ * whose news is in trade magazines and local papers rather than on job boards
+ * or in funding rounds. Each one runs as it is; adding a sector and a region
+ * makes it sharper.
+ */
+export const EXAMPLES: Record<Finds, readonly { label: string; prompt: string }[]> = {
+  companies: [
+    { label: "in the trade press", prompt: "Independent, owner-run companies at least 15 years old that a trade magazine, trade association or local newspaper wrote about in the last 90 days, for example for a large order, a new machine, an award or an anniversary. Skip paid listings and advertorials. Say what the article reports and what shows that the company is owner-run." },
+    { label: "opening a new location", prompt: "Independent, owner-run companies at least 15 years old that opened or announced another branch, workshop, warehouse or service area in the last 90 days. Skip franchises and branches of a national chain. Say where the new location is, how many they had before if a source says so, and what shows that the company is owner-run." },
+    { label: "changing leadership", prompt: "Independent, owner-run companies at least 15 years old where a new managing director or general manager started, an owner announced stepping back, or the next generation took over in the last 90 days. Use the company's own news, local newspapers, trade magazines and public company registers. Say who changed role, and never guess at a reason the source does not give." },
+  ],
+  people: [
+    { label: "new in charge", prompt: "People who became managing director, general manager or owner of an independent company at least 15 years old in the last 90 days, whether hired from outside or taking over from family. Name the company, and say which announcement, article or company register shows the change." },
+  ],
+};
+const isExample = (text: string) => Object.values(EXAMPLES).flat().some(e => e.prompt === text);
+
+/** Starting points for a prompt nobody has written yet. Gone once you type your own, so none can overwrite it. */
+export function ExamplePrompts({ finds, value, onPick }: { finds: Finds; value: string; onPick: (prompt: string) => void }) {
+  if (value.trim() && !isExample(value)) return null;
+  return <p className="text-xs text-muted-foreground">Or start from {finds === "companies" ? "owner-run companies" : "people"}{" "}
+    {EXAMPLES[finds].map((e, i) => <Fragment key={e.label}>{i > 0 && (i === EXAMPLES[finds].length - 1 ? " or " : ", ")}
+      <button type="button" className="underline hover:text-foreground" onClick={() => onPick(e.prompt)}>{e.label}</button></Fragment>)}, then add your sector and region.
+  </p>;
+}
 
 function FindsField({ value, onChange }: { value: Finds; onChange: (value: Finds) => void }) {
   return <div role="group" aria-label="What should it find?" className="flex w-fit rounded-sm bg-muted p-0.5">
@@ -267,10 +294,11 @@ export function MonitorForm({ kind, listId, listName, onClose, onSaved }: { kind
         <Button variant="ghost" onClick={onClose} disabled={busy}>Close</Button>
       </div>
       <fieldset disabled={busy || submitted} className="space-y-4 disabled:opacity-60">
-        {custom && <FindsField value={finds} onChange={setFinds} />}
+        {custom && <FindsField value={finds} onChange={v => { setFinds(v); if (v !== finds && isExample(source)) setSource(""); }} />}
         <label className="block text-sm"><span className={custom ? "sr-only" : ""}>{prompt.label}</span>
           <textarea autoFocus className={`input w-full py-2 ${custom ? "min-h-28" : "mt-1 min-h-20"}`} rows={custom ? 4 : kind === "team" ? 3 : 2} value={source} placeholder={prompt.placeholder} maxLength={kind === "query" ? 500 : 2500} onChange={e => setSource(e.target.value)} required />
         </label>
+        {custom && <ExamplePrompts finds={finds} value={source} onPick={setSource} />}
         {!custom && <label className="block text-sm">Who should we look for?
           <textarea className="input mt-1 min-h-20 w-full py-2" rows={3} value={icp} placeholder="For example: founders of small marketing agencies serving B2B companies" maxLength={1000} onChange={e => setIcp(e.target.value)} required />
         </label>}

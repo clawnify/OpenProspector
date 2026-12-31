@@ -59,7 +59,9 @@ or a Person (verified profile/bio URL, plus their company and its domain when
 known, which the email lookup needs), as chosen, explains why it is a signal, and
 links to supporting evidence. For example, a magazine article about a company is
 evidence for a Company signal, not a standalone article result. There is no
-separate required ICP field.
+separate required ICP field. The empty prompt offers a few to start from, for
+signals at long-established, owner-run companies: coverage in the trade press, a
+new location, a change of leadership. Edit them like your own.
 
 Describe your ICP for LinkedIn templates, and run once or repeat every day, week
 or two weeks, on the weekday and at the time you choose, in your own time zone.
