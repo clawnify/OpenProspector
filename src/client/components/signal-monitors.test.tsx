@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { ReviewRoute } from "../routes/review";
-import { ContactFields, MonitorForm, Finding, SignalRow, signalStatus, signalSummary } from "./signal-monitors";
-import { CustomObservationInput, findsContacts, type Monitor } from "../../shared/monitors";
+import { ContactFields, EXAMPLES, ExamplePrompts, MonitorForm, Finding, SignalRow, signalStatus, signalSummary } from "./signal-monitors";
+import { CustomObservationInput, MonitorInput, findsContacts, type Monitor } from "../../shared/monitors";
 
 const form = (kind: Parameters<typeof MonitorForm>[0]["kind"], listName?: string) =>
   renderToStaticMarkup(<MonitorForm kind={kind} listId="l1" listName={listName} onClose={() => {}} onSaved={() => {}} />);
@@ -30,6 +30,27 @@ it("opens a list's first search like a prompt box: who should this list find, na
   expect(html).not.toContain("Include what already exists");
   expect(html).not.toContain("LinkedIn");
   expect(html).not.toContain("Who should we look for?");
+});
+
+it("offers prompts to start from while there is none of your own, and never on a LinkedIn signal", () => {
+  expect(form("custom")).toContain("Or start from owner-run companies");
+  expect(form("query")).not.toContain("Or start from");
+  const offered = (finds: "companies" | "people", value: string) => renderToStaticMarkup(<ExamplePrompts finds={finds} value={value} onPick={() => {}} />);
+  for (const finds of ["companies", "people"] as const) {
+    for (const { label, prompt } of EXAMPLES[finds]) {
+      expect(offered(finds, "")).toContain(label);
+      // One picked and not edited can still be swapped for another.
+      expect(offered(finds, prompt)).toContain(label);
+      expect(offered(finds, `${prompt} Machine shops in Ohio.`)).toBe("");
+    }
+    expect(offered(finds, "Plumbers in Utrecht")).toBe("");
+  }
+});
+
+it("saves every offered prompt as it is", () => {
+  const saved = { name: "Signal", kind: "custom", server_id: "46d3c39e-d490-433d-b27c-db7e2d6fd396", frequency: "weekly", include_existing: true, ends_at: null };
+  for (const [finds, prompts] of Object.entries(EXAMPLES))
+    for (const { prompt } of prompts) expect(MonitorInput.parse({ ...saved, finds, source: prompt }).source).toBe(prompt);
 });
 
 it.each(["own", "team", "post", "query"] as const)("keeps the LinkedIn fields in the %s template", kind => {
