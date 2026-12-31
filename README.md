@@ -82,7 +82,9 @@ sources/time range (30 days when unspecified). Checks inspect up to 30 source
 pages and record up to 100 findings. Company findings remain typed company
 references; they are never added to Leads. Person findings become leads without
 fabricating a LinkedIn URL. Custom
-findings deduplicate by subject and evidence URL, not by the agent's wording.
+findings deduplicate by subject and evidence URL, not by the agent's wording. A
+company named by a part of its site (`locations.acme.com`, `shop.acme.com`) is
+kept under its own domain (`acme.com`), so it is one company with one search.
 
 Uncheck **Include existing engagement** to establish a hidden first-run
 baseline. A failed check does not complete that baseline. Repeated sightings

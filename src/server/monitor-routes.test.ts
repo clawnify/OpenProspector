@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { createApp } from "@clawnify/app";
-import { MonitorInput, ObservationInput, CustomObservationInput } from "../shared/monitors";
+import { MonitorInput, ObservationInput, CustomObservationInput, companyDomain } from "../shared/monitors";
 import { signalBrief } from "./signal-brief";
 import { signalSkill, customSignalSkill } from "./signal-skill.gen";
 
@@ -161,6 +161,28 @@ describe("custom person/company signals", () => {
     const check = await begin(await create(customConfig));
     await Promise.all(Array.from({ length: 5 }, () => record(check.id, [first, equivalent])));
     expect((await request("/api/monitor-observations")).body.total).toBe(1);
+  });
+  it.each([
+    ["locations.acme.com", "acme.com"], ["www.shop.acme.com", "acme.com"], ["careers.acme.co.uk", "acme.co.uk"], ["store.acme.de", "acme.de"],
+    // A whole domain, though it starts like a part of a site.
+    ["news.co.uk", "news.co.uk"], ["www.shop.com.au", "shop.com.au"], ["jobs.nl", "jobs.nl"], ["www.info", "www.info"], ["www.gov.uk", "gov.uk"],
+    // Companies of their own, or possibly so.
+    ["joes-plumbing.weebly.com", "joes-plumbing.weebly.com"], ["chicago.acme.com", "chicago.acme.com"], ["shopacme.com", "shopacme.com"],
+  ])("keeps %s under %s", (host, expected) => {
+    expect(companyDomain(host)).toBe(expected);
+    expect(CustomObservationInput.parse({ ...companyFinding, subject: { ...companyFinding.subject, domain: host } }).subject.domain).toBe(expected);
+  });
+  it("counts a company once and searches it once, whichever part of its site a finding names", async () => {
+    const at = (domain: string, source_url = companyFinding.source_url) => ({ ...companyFinding, subject: { ...companyFinding.subject, domain }, source_url });
+    const check = await begin(await create({ ...customConfig, finds: "companies", find_contacts: true }));
+    expect((await record(check.id, [at("sgmmagnetics.com"), at("locations.sgmmagnetics.com")])).body.recorded).toBe(1);
+    // New evidence from another signal is a new finding of the same company.
+    const other = await begin(await create({ ...customConfig, finds: "companies", find_contacts: true }));
+    expect((await record(other.id, [at("careers.sgmmagnetics.com", "https://magazine.example/articles/new-branch")])).body.recorded).toBe(1);
+    expect(db.prepare("SELECT company_domain FROM runs").all()).toEqual([{ company_domain: "sgmmagnetics.com" }]);
+    const found = (await request("/api/monitor-observations")).body.observations;
+    expect(found).toHaveLength(2);
+    expect(new Set(found.map((o: any) => o.search.id)).size).toBe(1);
   });
   it("hides existing custom findings in the baseline and surfaces new evidence later", async () => {
     const id = await create({ ...customConfig, include_existing: false });

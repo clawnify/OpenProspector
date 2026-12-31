@@ -135,9 +135,26 @@ const WebUrl = z.string().trim().max(1000).url().refine(value => {
     return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password;
   } catch { return false; }
 }, "Use an HTTP(S) URL without credentials");
+/** Parts of one company's website, never a company of their own. */
+const SITE_PARTS = new Set(["www", "www1", "www2", "m", "shop", "store", "stores", "location", "locations",
+  "career", "careers", "job", "jobs", "about", "info", "blog", "news", "press", "media", "investor", "investors", "ir"]);
+/** What comes before a country code when it is not a company's name: `news.co.uk` is a whole domain. */
+const SECOND_LEVEL = /^(?:ac|co|com|edu|firm|gen|gob|gouv|gov|govt|ind|info|ltd|me|ne|net|nom|or|org|plc|sch|web)\.[a-z]{2}$/;
+/**
+ * The company's own domain, for one named by a part of its site: an agent that
+ * read the store finder says `locations.acme.com`, and one that read the home
+ * page `acme.com`. Any other subdomain stays, since it can be a company of its
+ * own: many small ones live at `theirname.a-site-builder.com`.
+ */
+export function companyDomain(host: string): string {
+  const [first, ...rest] = host.split(".");
+  const parent = rest.join(".");
+  if (rest.length < 2 || !SITE_PARTS.has(first) || (first !== "www" && SECOND_LEVEL.test(parent))) return host;
+  return companyDomain(parent);
+}
 const CompanyDomain = z.string().trim().toLowerCase().max(253)
   .regex(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/, "Use the verified company domain, without a URL path")
-  .transform(value => value.replace(/^www\./, ""));
+  .transform(companyDomain);
 export const CustomObservationInput = z.object({
   kind: z.literal("custom"),
   subject: z.discriminatedUnion("type", [
