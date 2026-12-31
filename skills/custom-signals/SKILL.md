@@ -1,7 +1,7 @@
 ---
 name: custom-signals
 description: Run a saved custom prospecting prompt and record evidence-backed Person or Company signals. Not for the four LinkedIn templates.
-version: 4
+version: 5
 ---
 
 # Custom signal research
@@ -40,6 +40,7 @@ create another task/schedule. Do not install this skill on the agent.
    profile_url: "https://example.com/people/name", company, domain} (both
    when known: email lookup needs them). Use a verified profile or bio,
    not a fabricated social URL. Domains have no scheme/path; URLs use HTTP(S).
+   Name a company by its main domain (acme.com), not a branch's or shop's page.
    occurred_at is the actual event timestamp or null when unknown, never today's
    date as a substitute. Save one finding per subject per evidence URL; combine
    relevant details. Always submit matches, including the first check: the app
